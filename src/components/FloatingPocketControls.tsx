@@ -161,6 +161,7 @@ export function FloatingPocketControls({
               rim={btn.rim}
               textColor={btn.text}
               label="Geser kiri"
+              hapticMs={6}
               onPressStart={onLeftDown}
               onPressEnd={onLeftUp}
             >
@@ -173,6 +174,7 @@ export function FloatingPocketControls({
               rim={btn.rim}
               textColor={btn.text}
               label="Geser kanan"
+              hapticMs={6}
               onPressStart={onRightDown}
               onPressEnd={onRightUp}
             >
@@ -277,6 +279,7 @@ function RoundActionButton({
   rim,
   textColor,
   label,
+  hapticMs = 10,
   onPressStart,
   onPressEnd,
 }: {
@@ -286,11 +289,17 @@ function RoundActionButton({
   rim: string;
   textColor: string;
   label: string;
+  hapticMs?: number;
   onPressStart: () => void;
   onPressEnd?: () => void;
 }) {
   const handleDown = (e: React.PointerEvent<HTMLButtonElement>) => {
     e.preventDefault();
+    try {
+      navigator.vibrate?.(hapticMs);
+    } catch {
+      // Ignore if vibration API unavailable
+    }
     if (onPressEnd) {
       try {
         e.currentTarget.setPointerCapture(e.pointerId);
@@ -315,7 +324,7 @@ function RoundActionButton({
       onContextMenu={(e) => e.preventDefault()}
       aria-label={label}
       title={label}
-      className={`flex ${sizeClass} touch-none select-none items-center justify-center rounded-full transition-transform duration-75 active:translate-y-[4px] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80`}
+      className={`flex ${sizeClass} touch-none select-none items-center justify-center rounded-full active:translate-y-[4px] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80`}
       style={{
         background: `radial-gradient(circle at 32% 28%, rgba(255,255,255,0.36) 0%, rgba(255,255,255,0) 58%), ${face}`,
         color: textColor,

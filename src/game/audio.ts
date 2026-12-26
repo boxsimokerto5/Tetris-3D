@@ -7,6 +7,8 @@ export class KubusAudio {
   private ctx: AudioContext | null = null;
   private masterGain: GainNode | null = null;
   private musicGain: GainNode | null = null;
+  private noiseBuffer: AudioBuffer | null = null;
+  private lastSoftDropAt = 0;
   private muted = false;
   private musicEnabled = true;
   private theme: ThemeId = ThemeId.ATELIER;
@@ -134,14 +136,23 @@ export class KubusAudio {
     osc.stop(t + duration + 0.02);
   }
 
+  private ensureNoiseBuffer(): AudioBuffer | null {
+    if (!this.ctx) return null;
+    if (this.noiseBuffer) return this.noiseBuffer;
+    const len = Math.max(1, Math.floor(this.ctx.sampleRate * 0.06));
+    const buffer = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < len; i++) {
+      data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (len * 0.28));
+    }
+    this.noiseBuffer = buffer;
+    return buffer;
+  }
+
   private clickNoise(volume: number, cutoff: number, duration: number): void {
     if (this.muted || !this.ctx || !this.masterGain || this.ctx.state !== 'running') return;
-    const sampleCount = Math.max(1, Math.floor(this.ctx.sampleRate * duration));
-    const buffer = this.ctx.createBuffer(1, sampleCount, this.ctx.sampleRate);
-    const data = buffer.getChannelData(0);
-    for (let i = 0; i < sampleCount; i++) {
-      data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (sampleCount * 0.28));
-    }
+    const buffer = this.ensureNoiseBuffer();
+    if (!buffer) return;
     const src = this.ctx.createBufferSource();
     src.buffer = buffer;
     const filter = this.ctx.createBiquadFilter();
@@ -149,11 +160,14 @@ export class KubusAudio {
     filter.frequency.value = cutoff;
     filter.Q.value = 1.6;
     const gain = this.ctx.createGain();
-    gain.gain.value = volume;
+    const t = this.ctx.currentTime;
+    gain.gain.setValueAtTime(volume, t);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t + duration);
     src.connect(filter);
     filter.connect(gain);
     gain.connect(this.masterGain);
-    src.start();
+    src.start(t);
+    src.stop(t + duration + 0.01);
   }
 
   playMove(): void {
@@ -186,10 +200,13 @@ export class KubusAudio {
   }
 
   playSoftDrop(): void {
+    const now = performance.now();
+    if (now - this.lastSoftDropAt < 48) return;
+    this.lastSoftDropAt = now;
     if (this.theme === ThemeId.TERMINAL) {
-      this.clickNoise(0.1, 1300, 0.02);
+      this.clickNoise(0.09, 1300, 0.02);
     } else {
-      this.tone(185, 0.03, 0.04, 'sine', 130);
+      this.tone(185, 0.03, 0.035, 'sine', 130);
     }
   }
 

@@ -37,11 +37,11 @@ const _camLookAt = new THREE.Vector3();
 
 const MAX_BOARD_INSTANCES = BOARD_COLS * BOARD_ROWS + 64; // board + active + hold + next
 const MAX_SHARDS = 180;
-const DUST_COUNT = 120;
+const DUST_COUNT = 48;
 const WELL_FLOOR_Y = 1.14;
 
-const DAS_MS = 135;
-const ARR_MS = 32;
+const DAS_MS = 108;
+const ARR_MS = 26;
 const LOCK_DELAY_SEC = 0.52;
 const MAX_LOCK_RESETS = 15;
 
@@ -227,9 +227,15 @@ export class KubusEngine {
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
     this.renderer.toneMappingExposure = 1.12;
-    this.renderer.setPixelRatio(this.isSoftwareGl ? 1 : Math.min(window.devicePixelRatio, 2));
+    const isMobile =
+      window.innerWidth < 820 || window.matchMedia?.('(pointer: coarse)').matches === true;
+    this.renderer.setPixelRatio(
+      this.isSoftwareGl ? 1 : Math.min(window.devicePixelRatio, isMobile ? 1.5 : 2),
+    );
     this.renderer.shadowMap.enabled = !this.isSoftwareGl;
     this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    this.renderer.shadowMap.autoUpdate = false;
+    this.renderer.shadowMap.needsUpdate = true;
 
     const w = this.container.clientWidth || window.innerWidth;
     const h = this.container.clientHeight || window.innerHeight;
@@ -428,6 +434,7 @@ export class KubusEngine {
     this.isNewRecord = false;
     this.callout = null;
     this.clearHeldKeys();
+    this.renderer.shadowMap.needsUpdate = true;
     this.audio.playRotate();
     this.emitSnapshot(true);
   }
@@ -478,6 +485,7 @@ export class KubusEngine {
     this.inlayMat.metalness = theme.inlayMetalness;
 
     this.dustMat.color.set(theme.accentColor);
+    this.renderer.shadowMap.needsUpdate = true;
     this.emitSnapshot(true);
   }
 
@@ -752,6 +760,7 @@ export class KubusEngine {
 
     const ev = this.core.lockActive();
     if (!ev) return;
+    this.renderer.shadowMap.needsUpdate = true;
 
     if (ev.lineCount > 0) {
       // Trigger flash sweep + flying 3D shard burst
@@ -1007,16 +1016,16 @@ export class KubusEngine {
       _camTargetPos.set(centerX + sway, 11.8 - portraitLift * 0.4 + Math.sin(this.clockSec * 0.22) * 0.3, baseZ + 0.6);
       _camLookAt.set(centerX, 10.9 - portraitLift * 0.85, 0);
     } else {
-      const activeOffsetX = this.core.active ? (this.core.active.x - 4.5) * (isPortrait ? 0.03 : 0.08) : 0;
+      // Rock-solid locked camera during gameplay so every move feels instant
       const baseLookY = 10.9 - portraitLift;
       if (this.records.camera === CameraPreset.ANGLE) {
-        _camTargetPos.set(centerX + 4.4 + activeOffsetX, 13.4 - portraitLift * 0.35, baseZ + 0.6);
+        _camTargetPos.set(centerX + 4.4, 13.4 - portraitLift * 0.35, baseZ + 0.6);
         _camLookAt.set(centerX + 0.1, baseLookY, 0);
       } else if (this.records.camera === CameraPreset.HIGH) {
-        _camTargetPos.set(centerX + activeOffsetX * 0.55, 20.4 - portraitLift * 0.2, baseZ - 0.5);
+        _camTargetPos.set(centerX, 20.4 - portraitLift * 0.2, baseZ - 0.5);
         _camLookAt.set(centerX, baseLookY - 0.4, 0);
       } else {
-        _camTargetPos.set(centerX + activeOffsetX, 11.6 - portraitLift * 0.4, baseZ);
+        _camTargetPos.set(centerX, 11.6 - portraitLift * 0.4, baseZ);
         _camLookAt.set(centerX, baseLookY, 0);
       }
     }
@@ -1100,8 +1109,8 @@ export class KubusEngine {
     // Soft drop continuous rapid fall while Down button or key is held
     if (this.softDropHeld) {
       this.softDropTimer += dt;
-      while (this.softDropTimer >= 0.032) {
-        this.softDropTimer -= 0.032;
+      while (this.softDropTimer >= 0.026) {
+        this.softDropTimer -= 0.026;
         if (this.core.move(0, -1)) {
           this.core.score += 1;
           this.gravityTimer = 0;
@@ -1317,7 +1326,11 @@ export class KubusEngine {
     this.camera.aspect = w / h;
     this.camera.updateProjectionMatrix();
     this.renderer.setSize(w, h);
-    this.renderer.setPixelRatio(this.isSoftwareGl ? 1 : Math.min(window.devicePixelRatio, 2));
+    const isMobile =
+      window.innerWidth < 820 || window.matchMedia?.('(pointer: coarse)').matches === true;
+    this.renderer.setPixelRatio(
+      this.isSoftwareGl ? 1 : Math.min(window.devicePixelRatio, isMobile ? 1.5 : 2),
+    );
   }
 
   dispose(): void {

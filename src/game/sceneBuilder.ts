@@ -32,8 +32,8 @@ export function createBeveledCellGeometry(): THREE.ExtrudeGeometry {
     bevelEnabled: true,
     bevelThickness: 0.08,
     bevelSize: 0.06,
-    bevelSegments: 3,
-    curveSegments: 6,
+    bevelSegments: 1,
+    curveSegments: 2,
   });
   geom.center();
   geom.computeVertexNormals();
@@ -47,8 +47,8 @@ export function createCellInlayGeometry(): THREE.ExtrudeGeometry {
     bevelEnabled: true,
     bevelThickness: 0.025,
     bevelSize: 0.025,
-    bevelSegments: 2,
-    curveSegments: 4,
+    bevelSegments: 1,
+    curveSegments: 2,
   });
   geom.center();
   geom.computeVertexNormals();
@@ -265,12 +265,18 @@ export function buildStudioScene(
   scene.background = new THREE.Color(theme.backgroundHex);
   scene.fog = new THREE.FogExp2(theme.fogHex, theme.fogDensity);
 
+  // Detect narrow/coarse mobile devices to keep framerate silky 60fps
+  const isMobile =
+    typeof window !== 'undefined' &&
+    (window.innerWidth < 820 || window.matchMedia?.('(pointer: coarse)').matches === true);
+
   // 3-point warm/cool studio lighting rig (<= 3 lights, 1 shadow caster)
   const keyLight = new THREE.DirectionalLight(theme.keyLightColor, theme.keyLightIntensity);
   keyLight.position.set(14, 26, 20);
   keyLight.castShadow = !isSoftwareGl;
-  keyLight.shadow.mapSize.width = 2048;
-  keyLight.shadow.mapSize.height = 2048;
+  const shadowSize = isMobile ? 512 : 1024;
+  keyLight.shadow.mapSize.width = shadowSize;
+  keyLight.shadow.mapSize.height = shadowSize;
   keyLight.shadow.camera.left = -16;
   keyLight.shadow.camera.right = 16;
   keyLight.shadow.camera.top = 26;
@@ -296,7 +302,7 @@ export function buildStudioScene(
   scene.add(rimLight);
 
   let softbox: THREE.RectAreaLight | null = null;
-  if (!isSoftwareGl) {
+  if (!isSoftwareGl && !isMobile) {
     RectAreaLightUniformsLib.init();
     softbox = new THREE.RectAreaLight(0xfff4e6, 2.1, 14, 10);
     softbox.position.set(9, 15, 16);
