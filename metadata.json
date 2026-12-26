@@ -1,0 +1,6 @@
+{
+  "name": "Kubus — Tetris 3D Taktil",
+  "description": "Game Tetris 3D taktil dengan fisika rotasi SRS modern, tiga tema material PBR (Keramik Atelier, Kristal Geode, Keycap Terminal), efek partikel, dan audio prosedural.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
