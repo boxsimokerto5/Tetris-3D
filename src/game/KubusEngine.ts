@@ -994,29 +994,30 @@ export class KubusEngine {
     }
     posAttr.needsUpdate = true;
 
-    // Smooth full-screen camera choreography fitting SIMPAN + SKOR + board + BERIKUT cleanly
+    // Smooth 2-column camera choreography: big board hugging the left edge, SKOR/SIMPAN/BERIKUT crisp on the right
     const aspect = Math.max(0.45, this.camera.aspect);
-    const widthDist = 27.8 / aspect;
-    const baseZ = Math.min(58, Math.max(31.2, widthDist));
+    const widthDist = 22.8 / aspect;
+    const baseZ = Math.min(48, Math.max(30.2, widthDist));
     const isPortrait = aspect < 0.95;
-    const portraitLift = isPortrait ? THREE.MathUtils.clamp((0.95 - aspect) * 10.5, 0, 4.4) : 0;
+    const centerX = 1.5;
+    const portraitLift = isPortrait ? THREE.MathUtils.clamp((0.95 - aspect) * 6.8, 0, 2.7) : 0;
 
     if (this.phase === GamePhase.TITLE) {
-      const sway = Math.sin(this.clockSec * 0.32) * (isPortrait ? 1.0 : 2.2);
-      _camTargetPos.set(sway, 12.0 - portraitLift * 0.45 + Math.sin(this.clockSec * 0.22) * 0.35, baseZ + 0.8);
-      _camLookAt.set(0, 10.9 - portraitLift * 0.85, 0);
+      const sway = Math.sin(this.clockSec * 0.32) * (isPortrait ? 0.7 : 1.8);
+      _camTargetPos.set(centerX + sway, 11.8 - portraitLift * 0.4 + Math.sin(this.clockSec * 0.22) * 0.3, baseZ + 0.6);
+      _camLookAt.set(centerX, 10.9 - portraitLift * 0.85, 0);
     } else {
-      const activeOffsetX = this.core.active ? (this.core.active.x - 4.5) * (isPortrait ? 0.04 : 0.09) : 0;
+      const activeOffsetX = this.core.active ? (this.core.active.x - 4.5) * (isPortrait ? 0.03 : 0.08) : 0;
       const baseLookY = 10.9 - portraitLift;
       if (this.records.camera === CameraPreset.ANGLE) {
-        _camTargetPos.set(4.8 + activeOffsetX, 13.6 - portraitLift * 0.35, baseZ + 0.6);
-        _camLookAt.set(0.1, baseLookY, 0);
+        _camTargetPos.set(centerX + 4.4 + activeOffsetX, 13.4 - portraitLift * 0.35, baseZ + 0.6);
+        _camLookAt.set(centerX + 0.1, baseLookY, 0);
       } else if (this.records.camera === CameraPreset.HIGH) {
-        _camTargetPos.set(activeOffsetX * 0.6, 20.8 - portraitLift * 0.2, baseZ - 0.6);
-        _camLookAt.set(0, baseLookY - 0.4, 0);
+        _camTargetPos.set(centerX + activeOffsetX * 0.55, 20.4 - portraitLift * 0.2, baseZ - 0.5);
+        _camLookAt.set(centerX, baseLookY - 0.4, 0);
       } else {
-        _camTargetPos.set(activeOffsetX, 11.7 - portraitLift * 0.4, baseZ);
-        _camLookAt.set(0, baseLookY, 0);
+        _camTargetPos.set(centerX + activeOffsetX, 11.6 - portraitLift * 0.4, baseZ);
+        _camLookAt.set(centerX, baseLookY, 0);
       }
     }
 

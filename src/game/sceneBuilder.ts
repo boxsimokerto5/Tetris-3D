@@ -370,20 +370,20 @@ export function buildStudioScene(
   contactShadow.position.set(0, 0.02, 0.2);
   boardGroup.add(contactShadow);
 
-  // 1. Stepped architectural plinth base (flush on y=0)
-  const plinthBottom = new THREE.Mesh(new THREE.BoxGeometry(BOARD_W + 4.4, 0.55, 3.6), frameMaterial);
+  // 1. Stepped architectural plinth base (sleek & flush on y=0)
+  const plinthBottom = new THREE.Mesh(new THREE.BoxGeometry(BOARD_W + 2.8, 0.55, 3.4), frameMaterial);
   plinthBottom.position.set(0, 0.275, 0);
   plinthBottom.castShadow = true;
   plinthBottom.receiveShadow = true;
   boardGroup.add(plinthBottom);
 
-  const plinthBrassStep = new THREE.Mesh(new THREE.BoxGeometry(BOARD_W + 3.8, 0.14, 3.05), trimMaterial);
+  const plinthBrassStep = new THREE.Mesh(new THREE.BoxGeometry(BOARD_W + 2.35, 0.14, 2.9), trimMaterial);
   plinthBrassStep.position.set(0, 0.62, 0);
   plinthBrassStep.castShadow = true;
   plinthBrassStep.receiveShadow = true;
   boardGroup.add(plinthBrassStep);
 
-  const plinthTop = new THREE.Mesh(new THREE.BoxGeometry(BOARD_W + 3.0, 0.45, 2.35), frameMaterial);
+  const plinthTop = new THREE.Mesh(new THREE.BoxGeometry(BOARD_W + 1.9, 0.45, 2.25), frameMaterial);
   plinthTop.position.set(0, 0.915, 0);
   plinthTop.castShadow = true;
   plinthTop.receiveShadow = true;
@@ -466,90 +466,35 @@ export function buildStudioScene(
   dangerBar.position.set(0, wellFloorY + BOARD_H + 0.08, 0.56);
   boardGroup.add(dangerBar);
 
-  // 7. Side HOLD Tray (composite pedestal bracket mounted left of cabinet)
-  const holdX = -BOARD_W / 2 - 3.35;
-  const holdY = wellFloorY + BOARD_H - 3.1;
-  const holdBracket = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.22, 0.32), trimMaterial);
-  holdBracket.position.set(-BOARD_W / 2 - 1.45, holdY - 1.15, -0.15);
-  boardGroup.add(holdBracket);
+  // Right-side 2-column vertical stack: SKOR (top) -> SIMPAN (middle) -> BERIKUT (bottom)
+  const sideX = BOARD_W / 2 + 2.75; // +7.75
+  const sideW = 3.2;
+  const bracketX = BOARD_W / 2 + 1.25;
 
-  const holdFrame = new THREE.Mesh(new THREE.BoxGeometry(3.4, 3.0, 0.95), frameMaterial);
-  holdFrame.position.set(holdX, holdY, -0.2);
-  holdFrame.castShadow = true;
-  holdFrame.receiveShadow = true;
-  boardGroup.add(holdFrame);
-
-  const holdRecess = new THREE.Mesh(new THREE.BoxGeometry(2.96, 2.56, 0.12), backplateMaterial);
-  holdRecess.position.set(holdX, holdY, 0.25);
-  boardGroup.add(holdRecess);
-
-  const holdTrimTop = new THREE.Mesh(new THREE.BoxGeometry(3.52, 0.1, 1.05), trimMaterial);
-  holdTrimTop.position.set(holdX, holdY + 1.54, -0.2);
-  boardGroup.add(holdTrimTop);
-
-  const holdPlateMaterial = new THREE.MeshBasicMaterial({
-    map: holdPlateTex,
-    transparent: true,
-    depthWrite: false,
-  });
-  const holdPlate = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 0.6), holdPlateMaterial);
-  holdPlate.position.set(holdX, holdY + 2.02, 0.18);
-  boardGroup.add(holdPlate);
-
-  // 8. Side NEXT Rack (composite pedestal bracket mounted right of cabinet)
-  const nextX = BOARD_W / 2 + 3.35;
-  const nextY = wellFloorY + BOARD_H - 5.4;
-  const nextBracket = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.22, 0.32), trimMaterial);
-  nextBracket.position.set(BOARD_W / 2 + 1.45, nextY + 1.25, -0.15);
-  boardGroup.add(nextBracket);
-
-  const nextFrame = new THREE.Mesh(new THREE.BoxGeometry(3.4, 7.6, 0.95), frameMaterial);
-  nextFrame.position.set(nextX, nextY, -0.2);
-  nextFrame.castShadow = true;
-  nextFrame.receiveShadow = true;
-  boardGroup.add(nextFrame);
-
-  const nextRecess = new THREE.Mesh(new THREE.BoxGeometry(2.96, 7.16, 0.12), backplateMaterial);
-  nextRecess.position.set(nextX, nextY, 0.25);
-  boardGroup.add(nextRecess);
-
-  const nextTrimTop = new THREE.Mesh(new THREE.BoxGeometry(3.52, 0.1, 1.05), trimMaterial);
-  nextTrimTop.position.set(nextX, nextY + 3.84, -0.2);
-  boardGroup.add(nextTrimTop);
-
-  const nextPlateMaterial = new THREE.MeshBasicMaterial({
-    map: nextPlateTex,
-    transparent: true,
-    depthWrite: false,
-  });
-  const nextPlate = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 0.6), nextPlateMaterial);
-  nextPlate.position.set(nextX, nextY + 4.32, 0.18);
-  boardGroup.add(nextPlate);
-
-  // 9. In-World 3D Scoreboard Plaque mounted cleanly beneath the HOLD tray
-  const scoreX = holdX;
-  const scoreY = holdY - 6.15;
-  const scoreBracket = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.22, 0.32), trimMaterial);
-  scoreBracket.position.set(-BOARD_W / 2 - 1.45, scoreY + 1.4, -0.15);
+  // 7. In-World 3D Scoreboard Plaque (top of right column)
+  const scoreY = 17.75;
+  const scoreH = 5.4;
+  const scoreBracket = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.22, 0.32), trimMaterial);
+  scoreBracket.position.set(bracketX, scoreY + 0.5, -0.15);
   boardGroup.add(scoreBracket);
 
-  const scoreFrame = new THREE.Mesh(new THREE.BoxGeometry(3.4, 6.2, 0.95), frameMaterial);
-  scoreFrame.position.set(scoreX, scoreY, -0.2);
+  const scoreFrame = new THREE.Mesh(new THREE.BoxGeometry(sideW, scoreH, 0.95), frameMaterial);
+  scoreFrame.position.set(sideX, scoreY, -0.2);
   scoreFrame.castShadow = true;
   scoreFrame.receiveShadow = true;
   boardGroup.add(scoreFrame);
 
-  const scoreTrimTop = new THREE.Mesh(new THREE.BoxGeometry(3.52, 0.1, 1.05), trimMaterial);
-  scoreTrimTop.position.set(scoreX, scoreY + 3.14, -0.2);
+  const scoreTrimTop = new THREE.Mesh(new THREE.BoxGeometry(sideW + 0.12, 0.1, 1.05), trimMaterial);
+  scoreTrimTop.position.set(sideX, scoreY + scoreH / 2 + 0.04, -0.2);
   boardGroup.add(scoreTrimTop);
 
-  const scoreTrimBot = new THREE.Mesh(new THREE.BoxGeometry(3.52, 0.08, 1.02), trimMaterial);
-  scoreTrimBot.position.set(scoreX, scoreY - 3.12, -0.2);
+  const scoreTrimBot = new THREE.Mesh(new THREE.BoxGeometry(sideW + 0.12, 0.08, 1.02), trimMaterial);
+  scoreTrimBot.position.set(sideX, scoreY - scoreH / 2 - 0.02, -0.2);
   boardGroup.add(scoreTrimBot);
 
   const scoreCanvas = document.createElement('canvas');
   scoreCanvas.width = 512;
-  scoreCanvas.height = 960;
+  scoreCanvas.height = 896;
   const scoreCtx = scoreCanvas.getContext('2d')!;
   const scoreTex = new THREE.CanvasTexture(scoreCanvas);
   scoreTex.colorSpace = THREE.SRGBColorSpace;
@@ -563,8 +508,8 @@ export function buildStudioScene(
     emissiveMap: scoreTex,
     emissiveIntensity: 0.35,
   });
-  const scoreFaceMesh = new THREE.Mesh(new THREE.PlaneGeometry(2.96, 5.72), scoreFaceMat);
-  scoreFaceMesh.position.set(scoreX, scoreY, 0.31);
+  const scoreFaceMesh = new THREE.Mesh(new THREE.PlaneGeometry(sideW - 0.42, scoreH - 0.44), scoreFaceMat);
+  scoreFaceMesh.position.set(sideX, scoreY, 0.31);
   boardGroup.add(scoreFaceMesh);
 
   let lastScoreKey = '';
@@ -611,65 +556,123 @@ export function buildStudioScene(
       baseFontSize: number,
     ) => {
       scoreCtx.fillStyle = activeTheme.hudMuted;
-      scoreCtx.font = '700 42px "Plus Jakarta Sans", system-ui, sans-serif';
+      scoreCtx.font = '700 40px "Plus Jakarta Sans", system-ui, sans-serif';
       scoreCtx.textAlign = 'center';
       scoreCtx.textBaseline = 'middle';
-      scoreCtx.fillText(label, w / 2, cy - 72);
+      scoreCtx.fillText(label, w / 2, cy - 66);
 
-      // Fit long score strings gracefully inside the plaque
       let fontSize = baseFontSize;
       scoreCtx.font = `700 ${fontSize}px "JetBrains Mono", ui-monospace, monospace`;
-      while (fontSize > 54 && scoreCtx.measureText(value).width > w - 76) {
+      while (fontSize > 52 && scoreCtx.measureText(value).width > w - 74) {
         fontSize -= 6;
         scoreCtx.font = `700 ${fontSize}px "JetBrains Mono", ui-monospace, monospace`;
       }
       scoreCtx.fillStyle = valueColor;
-      scoreCtx.fillText(value, w / 2, cy + 28);
+      scoreCtx.fillText(value, w / 2, cy + 26);
     };
 
-    drawSection(180, primaryLabel, primaryValue, activeTheme.hudText, 98);
-    drawDivider(330);
-    drawSection(485, 'BARIS', linesValue, activeTheme.hudText, 98);
-    drawDivider(635);
-    drawSection(790, bottomLabel, bottomValue, activeTheme.accentColor, 104);
+    drawSection(166, primaryLabel, primaryValue, activeTheme.hudText, 96);
+    drawDivider(306);
+    drawSection(450, 'BARIS', linesValue, activeTheme.hudText, 96);
+    drawDivider(594);
+    drawSection(738, bottomLabel, bottomValue, activeTheme.accentColor, 100);
 
     scoreTex.needsUpdate = true;
   };
 
   updateScoreboard('SKOR', '0', '0', 'LEVEL', '1', theme);
 
+  // 8. Side HOLD Tray (SIMPAN — middle of right column)
+  const holdX = sideX;
+  const holdY = 12.15;
+  const holdBracket = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.22, 0.32), trimMaterial);
+  holdBracket.position.set(bracketX, holdY, -0.15);
+  boardGroup.add(holdBracket);
 
-  // Decorative studio side blocks resting flush on the table to ground the diorama
+  const holdFrame = new THREE.Mesh(new THREE.BoxGeometry(sideW, 2.75, 0.95), frameMaterial);
+  holdFrame.position.set(holdX, holdY, -0.2);
+  holdFrame.castShadow = true;
+  holdFrame.receiveShadow = true;
+  boardGroup.add(holdFrame);
+
+  const holdRecess = new THREE.Mesh(new THREE.BoxGeometry(sideW - 0.42, 2.32, 0.12), backplateMaterial);
+  holdRecess.position.set(holdX, holdY, 0.25);
+  boardGroup.add(holdRecess);
+
+  const holdTrimTop = new THREE.Mesh(new THREE.BoxGeometry(sideW + 0.12, 0.1, 1.05), trimMaterial);
+  holdTrimTop.position.set(holdX, holdY + 1.42, -0.2);
+  boardGroup.add(holdTrimTop);
+
+  const holdPlateMaterial = new THREE.MeshBasicMaterial({
+    map: holdPlateTex,
+    transparent: true,
+    depthWrite: false,
+  });
+  const holdPlate = new THREE.Mesh(new THREE.PlaneGeometry(2.3, 0.56), holdPlateMaterial);
+  holdPlate.position.set(holdX, holdY + 1.88, 0.18);
+  boardGroup.add(holdPlate);
+
+  // 9. Side NEXT Rack (BERIKUT — bottom of right column)
+  const nextX = sideX;
+  const nextY = 5.4;
+  const nextBracket = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.22, 0.32), trimMaterial);
+  nextBracket.position.set(bracketX, nextY + 1.2, -0.15);
+  boardGroup.add(nextBracket);
+
+  const nextFrame = new THREE.Mesh(new THREE.BoxGeometry(sideW, 7.2, 0.95), frameMaterial);
+  nextFrame.position.set(nextX, nextY, -0.2);
+  nextFrame.castShadow = true;
+  nextFrame.receiveShadow = true;
+  boardGroup.add(nextFrame);
+
+  const nextRecess = new THREE.Mesh(new THREE.BoxGeometry(sideW - 0.42, 6.76, 0.12), backplateMaterial);
+  nextRecess.position.set(nextX, nextY, 0.25);
+  boardGroup.add(nextRecess);
+
+  const nextTrimTop = new THREE.Mesh(new THREE.BoxGeometry(sideW + 0.12, 0.1, 1.05), trimMaterial);
+  nextTrimTop.position.set(nextX, nextY + 3.64, -0.2);
+  boardGroup.add(nextTrimTop);
+
+  const nextPlateMaterial = new THREE.MeshBasicMaterial({
+    map: nextPlateTex,
+    transparent: true,
+    depthWrite: false,
+  });
+  const nextPlate = new THREE.Mesh(new THREE.PlaneGeometry(2.3, 0.56), nextPlateMaterial);
+  nextPlate.position.set(nextX, nextY + 4.12, 0.18);
+  boardGroup.add(nextPlate);
+
+  // Decorative studio side blocks resting flush on the table (kept clear of the left board edge)
   const propGeo = new THREE.BoxGeometry(1.4, 0.55, 1.4);
   const propLeft = new THREE.Mesh(propGeo, frameMaterial);
-  propLeft.position.set(-10.2, 0.275, -3.5);
+  propLeft.position.set(-10.5, 0.275, -6.5);
   propLeft.rotation.y = 0.28;
   propLeft.castShadow = true;
   propLeft.receiveShadow = true;
   scene.add(propLeft);
 
   const propLeftCap = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.22, 0.9), trimMaterial);
-  propLeftCap.position.set(-10.2, 0.66, -3.5);
+  propLeftCap.position.set(-10.5, 0.66, -6.5);
   propLeftCap.rotation.y = 0.28;
   propLeftCap.castShadow = true;
   scene.add(propLeftCap);
 
   const propRight = new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.72, 1.1, 24), frameMaterial);
-  propRight.position.set(10.6, 0.55, -2.8);
+  propRight.position.set(11.6, 0.55, -4.5);
   propRight.castShadow = true;
   propRight.receiveShadow = true;
   scene.add(propRight);
 
   const propRightRing = new THREE.Mesh(new THREE.TorusGeometry(0.66, 0.06, 12, 24), trimMaterial);
   propRightRing.rotation.x = Math.PI / 2;
-  propRightRing.position.set(10.6, 0.92, -2.8);
+  propRightRing.position.set(11.6, 0.92, -4.5);
   scene.add(propRightRing);
 
-  const holdAnchor = new THREE.Vector3(holdX, holdY - 0.05, 0.45);
+  const holdAnchor = new THREE.Vector3(holdX, holdY - 0.04, 0.45);
   const nextAnchors = [
-    new THREE.Vector3(nextX, nextY + 2.25, 0.45),
+    new THREE.Vector3(nextX, nextY + 2.15, 0.45),
     new THREE.Vector3(nextX, nextY + 0.0, 0.45),
-    new THREE.Vector3(nextX, nextY - 2.25, 0.45),
+    new THREE.Vector3(nextX, nextY - 2.15, 0.45),
   ];
 
   const updateThemeTextures = (nextTheme: ThemePalette) => {
